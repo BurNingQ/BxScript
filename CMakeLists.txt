@@ -10,10 +10,30 @@ set(CMAKE_CXX_STANDARD 17)
 if (MINGW OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options(-finput-charset=UTF-8 -fexec-charset=UTF-8)
     if (CMAKE_BUILD_TYPE STREQUAL "Release")
-        add_compile_options(-Wa,-mbig-obj)
-        add_compile_options(-Os -ffunction-sections -fdata-sections)
-        add_link_options(-Wl,--gc-sections -s)
+        add_compile_definitions(NDEBUG)
+        add_compile_options(
+                -Wa,-mbig-obj
+                -Os
+                -g0
+                -ffunction-sections
+                -fdata-sections
+                -fvisibility=hidden
+                -fvisibility-inlines-hidden
+                -fno-ident
+        )
+        add_link_options(
+                -Wl,--gc-sections
+                -Wl,--strip-all
+                -Wl,--build-id=none
+                -s
+        )
+#        add_compile_options(-flto)
+#        add_link_options(-flto)
     endif ()
+endif ()
+
+if (MINGW)
+    add_link_options(-static -static-libgcc -static-libstdc++)
 endif ()
 
 # ==========================================
@@ -139,7 +159,7 @@ if (WIN32)
 
 elseif (APPLE)
     message(STATUS "Configuring for macOS...")
-     list(APPEND PLATFORM_LIBS "-framework Cocoa")
+    list(APPEND PLATFORM_LIBS "-framework Cocoa")
 elseif (UNIX)
     message(STATUS "Configuring for Linux...")
     # list(APPEND PLATFORM_LIBS m X11)
@@ -231,18 +251,18 @@ target_include_directories(BxScript_Console PRIVATE ${PROJECT_SOURCE_DIR})
 add_executable(BxScript_GUI ${SOURCE_FILES} ${PLATFORM_SOURCES})
 target_include_directories(BxScript_GUI PRIVATE ${PROJECT_SOURCE_DIR})
 
-if(MINGW)
+if (MINGW)
     target_compile_options(BxScript_Console PRIVATE "-Wa,-mbig-obj")
     target_compile_options(BxScript_GUI PRIVATE "-Wa,-mbig-obj")
-endif()
+endif ()
 
 if (WIN32)
     set_target_properties(BxScript_GUI PROPERTIES WIN32_EXECUTABLE TRUE)
     if (MINGW)
         target_link_options(BxScript_GUI PRIVATE -mwindows)
         target_link_options(BxScript_Console PRIVATE -mconsole)
-    endif()
-endif()
+    endif ()
+endif ()
 
 # 链接库 (使用上面根据平台计算好的 PLATFORM_LIBS)
 if (PLATFORM_LIBS)
