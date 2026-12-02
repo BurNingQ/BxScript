@@ -178,6 +178,9 @@ class GuiModule {
         if (type == "list" || type == "select") {
             InjectListMethods(widget);
         }
+        if (type == "input" || type == "multiline" || type == "password") {
+            GuiModuleKit::AddAccessor(widget, "readonly", "_readonly");
+        }
         return widget;
     }
 

@@ -154,6 +154,16 @@ private:
             }
         }
 
+        static void InputReadonly(ControlBase *c, const ValuePtr &v) {
+            if (v->type != ValueType::BOOL) return;
+            if (const auto edit = dynamic_cast<Edit *>(c)) {
+                edit->SetReadOnly(std::static_pointer_cast<BoolValue>(v)->Value);
+            }
+            if (const auto mulEdit = dynamic_cast<MultiEdit *>(c)) {
+                mulEdit->SetReadOnly(std::static_pointer_cast<BoolValue>(v)->Value);
+            }
+        }
+
         static void ListHeads(ControlBase *c, const ValuePtr &v) {
             if (v->type != ValueType::ARRAY) return;
             const auto lv = dynamic_cast<ListView *>(c);
@@ -336,6 +346,12 @@ private:
             return std::make_shared<NumberValue>(c->Height());
         });
 
+        // input password multiline
+        // MultiEdit
+        if (dynamic_cast<Edit *>(ctrl) || dynamic_cast<MultiEdit *>(ctrl)) {
+            Sync::Bind(ctrl, obj, "_readonly", Sync::InputReadonly);
+        }
+
         if (auto listView = dynamic_cast<ListView *>(ctrl)) {
             Sync::Bind(ctrl, obj, "_heads", Sync::ListHeads);
             auto getSelectedIndexFn = std::make_shared<NativeFunctionValue>(
@@ -496,8 +512,7 @@ private:
                 owner = ResolveOwner(std::static_pointer_cast<ObjectValue>(ov));
             }
             ctrl = Form::New(owner);
-        }
-        else if (type == "button") ctrl = static_cast<ControlBase *>(PushButton::Create(parent));
+        } else if (type == "button") ctrl = static_cast<ControlBase *>(PushButton::Create(parent));
         else if (type == "label") ctrl = Label::Create(parent);
         else if (type == "input") ctrl = Edit::Create(parent);
         else if (type == "password") ctrl = Edit::Create(parent)->SetPassword(true);

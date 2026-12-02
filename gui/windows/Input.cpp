@@ -53,8 +53,9 @@ uintptr_t Edit::WndProc(unsigned int msg, uintptr_t wparam, uintptr_t lparam) {
 MultiEdit *MultiEdit::Create(Controller *parent) {
     const auto med = new MultiEdit();
     med->InitControl(L"EDIT", parent, WS_EX_CLIENTEDGE,
-                     WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_LEFT | WS_VSCROLL | WS_HSCROLL |
-                     ES_MULTILINE | ES_WANTRETURN | ES_AUTOHSCROLL | ES_AUTOVSCROLL);
+                     WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_LEFT | WS_VSCROLL  |
+                     ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL);
+    // ES_AUTOHSCROLL WS_HSCROLL
     med->SetFont(DefaultFont);
     med->SetSize(200, 400);
     return med;
